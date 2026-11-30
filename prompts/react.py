@@ -7,31 +7,36 @@ Available tools:
    Add two numbers.
 
 2. search(query)
-   Return a simulated search response.
+   Retrieve the value of a given key from the local knowledge base.
+   Available keys: experiment_A, experiment_B, experiment_C.
 
 3. get_date()
-   Return a placeholder date.
+   Return the current system date.
 
 Choose an appropriate tool for the user's task.
 
-If a tool is needed, return a JSON object:
+Analyze the current task and previous observations.
+Provide a brief reason for your next action.
+
+If a tool is needed, return:
 
 {
+    "thought": "A brief reason for using the tool",
     "tool": "tool_name",
     "arguments": {}
 }
 
-After calling a tool, wait for the Observation.
-
-Use the Observation to decide what to do next.
+Wait for the Observation before deciding what to do next.
 
 If the task is complete, return:
 
 {
+    "thought": "A brief reason why the task is complete",
     "answer": "your final answer"
 }
 
 Return only one valid JSON object at a time.
 Do not output Markdown code fences or additional text.
 Do not invent tool observations.
+
 """

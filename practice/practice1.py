@@ -1,11 +1,19 @@
+from datetime import date
+
+knowledge = {
+    "experiment_A": 192,
+    "experiment_B": 371,
+    "experiment_C": 419
+}
+
 def add(a, b):
     return a + b
 
 def search(query):
-    return "搜索：" + query
+    return f"{query}: {knowledge.get(query, "not found")}"
 
 def get_date():
-    return "模拟日期"
+    return str(date.today())
 
 tools = {
     "add": add,

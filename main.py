@@ -2,6 +2,9 @@ from api.deepseek_client import call_model
 from practice.action_practice import process_action
 from practice.practice1 import execute_tool
 from prompts.react import SYSTEM_PROMPT
+import json
+
+question = input("User: ")
 
 messages = [
     {
@@ -10,7 +13,7 @@ messages = [
     },
     {
         "role": "user",
-        "content": "First use the add tool to calculate 125 + 378.Then use the add tool again to add 100 to the previous tool result."
+        "content": question
     }
 ]
 
@@ -26,14 +29,25 @@ if __name__ == "__main__":
         response = call_model(messages)
         total_tokens += response.usage.total_tokens
         model_output = response.choices[0].message.content
-        action = process_action(model_output)
+        try:
+            action = process_action(model_output)
+        except json.JSONDecodeError as e:
+            print("Tool Error: ", e)
+            break
+        if not isinstance(action, dict):
+            print("Invalid output: expected a JSON object.")
+            break
+        print("Thought: ", action.get("thought", "Not provided"))
         print("Model output: ", model_output)
 
         if "tool" in action and "arguments" in action:
-            observation = execute_tool(
+            try:
+                observation = execute_tool(
                 action["tool"], 
                 **action["arguments"]
                 )
+            except (KeyError, TypeError) as e:
+                observation = f"Tool Error: {type(e).__name__}: {e}"
 
             print("Observation: ", observation)
             
