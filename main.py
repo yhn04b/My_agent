@@ -1,15 +1,20 @@
 from api.deepseek_client import call_model
 from practice.action_practice import process_action
 from practice.practice1 import execute_tool
-from prompts.react import SYSTEM_PROMPT
+from prompts.react import PROMPTS
 import json
 
 question = input("User: ")
+mode = input("Mode: ").strip().lower()
+prompts = PROMPTS.get(mode, "not found")
+if prompts == "not found":
+    print("Mode not found")
+    raise SystemExit
 
 messages = [
     {
         "role": "system",
-        "content": SYSTEM_PROMPT
+        "content": prompts
     },
     {
         "role": "user",
@@ -41,6 +46,9 @@ if __name__ == "__main__":
         print("Model output: ", model_output)
 
         if "tool" in action and "arguments" in action:
+            if mode in ("standard", "cot"):
+                print("Tool calls are not allowed.")
+                break
             try:
                 observation = execute_tool(
                 action["tool"], 
